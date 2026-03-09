@@ -1,0 +1,84 @@
+# Streaming Knowledge Drift Radar (SKDR) Configuration
+# =====================================================
+
+# GDELT RSS Feed Configuration
+gdelt:
+  rss_urls:
+    - https://api.gdeltproject.org/api/v2/doc/doc?query=sourcelang:english&mode=ArtList&maxrecords=50&timespan=1h&format=rss
+  poll_interval_minutes: 10
+  max_articles_per_poll: 30
+
+# Kafka Configuration (for streaming ingestion)
+kafka:
+  bootstrap_servers: "localhost:9092"
+  articles_topic: "skdr_articles"
+  claims_topic: "skdr_claims"
+  consumer_group: "skdr_consumer_group"
+
+# File-based Streaming (alternative to Kafka)
+file_streaming:
+  enabled: false
+  articles_path: "/tmp/skdr/articles"
+  claims_path: "/tmp/skdr/claims"
+  checkpoint_path: "/tmp/skdr/checkpoints"
+  output_path: "/tmp/skdr/output"
+
+# HDFS/Hive Configuration
+storage:
+  hdfs_base_path: "hdfs:///user/skdr"
+  hive_database: "skdr"
+  consensus_table: "consensus_snapshots"
+  alerts_table: "drift_alerts"
+  use_local_mode: true # Set to false for actual HDFS/Hive
+
+# Spark Configuration
+spark:
+  app_name: "StreamingKnowledgeDriftRadar"
+  master: "local[*]" # Change to yarn or cluster URL in production
+  window_duration_hours: 1
+  watermark_hours: 2
+  trigger_interval_seconds: 10
+
+# NLP Configuration
+nlp:
+  spacy_model: "en_core_web_sm"
+  entity_types:
+    - "PERSON"
+    - "ORG"
+    - "GPE"
+    - "DATE"
+
+# Drift Detection Thresholds
+drift:
+  consensus_threshold: 0.7 # Minimum consensus percentage for new claim
+  flip_threshold: 0.3 # Minimum fraction of sources that must flip
+  source_count_threshold: 5 # Minimum distinct sources for new claim
+  freshness_window_hours: 24 # Window for freshness computation
+
+# Alerting Configuration
+alerting:
+  log_to_console: true
+  log_to_file: true
+  log_file_path: "/tmp/skdr/alerts.log"
+  email:
+    enabled: false
+    smtp_server: "smtp.example.com"
+    smtp_port: 587
+    sender: "alerts@example.com"
+    recipients:
+      - "admin@example.com"
+  webhook:
+    enabled: false
+    url: "https://hooks.example.com/skdr-alerts"
+
+# Flask API Configuration
+api:
+  host: "0.0.0.0"
+  port: 5000
+  debug: false
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "/tmp/skdr/skdr.log"
